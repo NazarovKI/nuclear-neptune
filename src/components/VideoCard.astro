@@ -1,31 +1,67 @@
 ---
-// src/components/VideoCard.astro
 export interface Props {
   src: string;
-  title?: string;
-  description: string;
-  price?: string;
+  description?: string;
+  address?: string;
+  features?: string[];
+  price?: number;
 }
 
-const { src, title, description, price } = Astro.props;
+const { src, description, address, features, price } = Astro.props;
 ---
 
 <div class="video-card">
   <div class="video-wrapper">
-    <iframe 
-      src={src} 
-      allow="autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock;" 
-      frameborder="0" 
+    <iframe
+      src={src}
+      allow="autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock;"
+      frameborder="0"
       allowfullscreen
       loading="lazy"
     ></iframe>
   </div>
   <div class="video-info">
-    {title && <h3>{title}</h3>}
-    <p>{description}</p>
-    {price && <p class="price">{price}</p>}
+    {address && (
+      <h3>
+        <span class="map-icon">🗺️</span> {address}
+      </h3>
+    )}
+    {description && <p class="description">{description}</p>}
+    {features && features.length > 0 && (
+      <ul>
+        {features.map(f => <li>{f}</li>)}
+      </ul>
+    )}
+    {price && (
+      <div class="price-wrapper">
+        <button class="toggle-price">Показать цену</button>
+        <p class="price hidden">{price.toLocaleString()} руб.</p>
+      </div>
+    )}
   </div>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const buttons = document.querySelectorAll('.toggle-price');
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function (event) {
+        const target = event.currentTarget as HTMLButtonElement | null;
+        if (!target) return;
+        const wrapper = target.closest('.price-wrapper');
+        if (wrapper) {
+          const priceEl = wrapper.querySelector('.price');
+          if (priceEl) {
+            // Показать цену
+            priceEl.classList.remove('hidden');
+            // Скрыть кнопку
+            target.style.display = 'none';
+          }
+        }
+      });
+    });
+  });
+</script>
 
 <style>
   .video-card {
@@ -43,7 +79,7 @@ const { src, title, description, price } = Astro.props;
   }
   .video-wrapper {
     position: relative;
-    padding-bottom: 177%; /* Соотношение 9:16 для вертикальных видео */
+    padding-bottom: 177%; /* 9:16 */
     height: 0;
     overflow: hidden;
     background: #000;
@@ -67,23 +103,66 @@ const { src, title, description, price } = Astro.props;
     margin: 0;
     font-size: 1.1rem;
     color: #333;
+    display: flex;
+    align-items: center;
+    gap: 4px;
   }
-  .video-info p {
+  .map-icon {
+    font-size: 1.1em;
+    line-height: 1;
+  }
+  .description {
     margin: 0;
+    font-size: 0.9rem;
+    color: #666;
+  }
+  .video-info ul {
+    margin: 8px 0;
+    padding-left: 20px;
     font-size: 0.95rem;
     color: #555;
     line-height: 1.4;
-    white-space: pre-wrap;
+    list-style: disc;
+  }
+  .video-info ul li {
+    margin-bottom: 4px;
+  }
+  .price-wrapper {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .toggle-price {
+    background: #e67e22;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+    font-weight: 500;
+  }
+  .toggle-price:hover {
+    background: #cf711f;
+  }
+  .toggle-price:active {
+    transform: scale(0.98);
   }
   .price {
     font-weight: bold;
     color: #e67e22;
     font-size: 1.1rem;
-    margin-top: auto;
+    margin: 0;
+  }
+  .price.hidden {
+    display: none;
   }
   @media (max-width: 640px) {
     .video-wrapper {
-      padding-bottom: 177%; /* сохраняем пропорции */
+      padding-bottom: 177%;
     }
     .video-info {
       padding: 12px;
