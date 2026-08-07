@@ -1,32 +1,35 @@
-# Prerequisites
-*.d
+# Зависимости
+node_modules/
+package-lock.json   # если используете npm, но его иногда оставляют; обычно добавляют
+yarn.lock           # если используете yarn
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
+# Сборка
+dist/
+.astro/
+.output/            # если вы используете адаптер для SSR (например, node)
 
-# Precompiled Headers
-*.gch
-*.pch
+# Переменные окружения
+.env
+.env.*
+!.env.example
 
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
+# Логи
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# Fortran module files
-*.mod
-*.smod
+# Системные файлы (Windows)
+Thumbs.db
+Desktop.ini
 
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
+# IDE (по желанию)
+.vscode/
+.idea/
+*.swp
+*.swo
 
-# Executables
-*.exe
-*.out
-*.app
+# Временные файлы
+*.tmp
+*.temp
+.DS_Store
