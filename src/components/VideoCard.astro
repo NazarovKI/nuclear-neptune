@@ -35,7 +35,7 @@ const { src, description, address, features, price } = Astro.props;
     {price && (
       <div class="price-wrapper">
         <button class="toggle-price">Показать цену</button>
-        <p class="price hidden">{price.toLocaleString()} руб.</p>
+        <p class="price hidden">{price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} руб.</p>
       </div>
     )}
   </div>
