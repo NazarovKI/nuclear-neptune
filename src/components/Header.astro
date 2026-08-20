@@ -11,7 +11,7 @@ const { currentSlug } = Astro.props;
 <nav class="nav-scroll">
   {categories.map((cat) => (
     <a
-      href={`/${cat.slug}/`}
+      href={`nuclear-neptune/${cat.slug}/`}
       class={cat.slug === currentSlug ? 'active' : ''}
     >
       {cat.name}
