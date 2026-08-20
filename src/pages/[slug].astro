@@ -1,0 +1,39 @@
+---
+// src/pages/[slug].astro
+import Layout from '../layouts/Layout.astro';
+import VideoCard from '../components/VideoCard.astro';
+import { categories } from '../data/examples.js';
+
+export async function getStaticPaths() {
+  return categories.map((cat) => ({
+    params: { slug: cat.slug },
+    props: { category: cat },
+  }));
+}
+
+const { category } = Astro.props;
+const { slug, name, items } = category;
+---
+
+<Layout title={name} currentSlug={slug}>
+  <h1>{name}</h1>
+  <div class="grid">
+    {items.map((item, index) => (
+      <VideoCard
+        src={item.src}
+        description={item.description}
+        address={item.address}
+        price={item.price}
+        features={item.features}
+      />
+    ))}
+  </div>
+</Layout>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+</style>

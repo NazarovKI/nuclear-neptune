@@ -1,0 +1,48 @@
+---
+// src/components/Header.astro
+import { categories } from '../data/examples.js';
+
+export interface Props {
+  currentSlug?: string;
+}
+const { currentSlug } = Astro.props;
+---
+
+<nav class="nav-scroll">
+  {categories.map((cat) => (
+    <a
+      href={`/${cat.slug}/`}
+      class={cat.slug === currentSlug ? 'active' : ''}
+    >
+      {cat.name}
+    </a>
+  ))}
+</nav>
+
+<style>
+  .nav-scroll {
+    display: flex;
+    overflow-x: auto;
+    gap: 12px;
+    padding: 10px 16px;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .nav-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-scroll a {
+    padding: 8px 16px;
+    background: #f0f0f0;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 14px;
+    color: #333;
+    flex-shrink: 0;
+  }
+  .nav-scroll a.active {
+    background: #e67e22;
+    color: #fff;
+  }
+</style>
