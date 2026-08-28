@@ -266,6 +266,21 @@ export const categories = [
           "Козырек бесшумный"
         ]
       }
+
+{
+  category: "teploe-osteklenie",
+  type: "photo", // опционально, чтобы различать
+  images: [
+    "https://example.com/photo1.jpg",
+    "https://example.com/photo2.jpg",
+    "https://example.com/photo3.jpg"
+  ],
+  description: "Veka WHS60 с отделкой ПВХ",
+  address: "ул. Ленина, 15",
+  price: 121400,
+  features: [ /* ... */ ]
+}
+
     ]
   }
 ];

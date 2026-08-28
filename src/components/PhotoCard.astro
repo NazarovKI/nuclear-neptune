@@ -1,0 +1,284 @@
+---
+// src/components/PhotoCard.astro
+export interface Props {
+  images: string[];
+  description: string;
+  address: string;
+  price: number;
+  features: string[];
+}
+
+const { images, description, address, price, features } = Astro.props;
+---
+
+<div class="photo-card">
+  <div class="carousel-wrapper">
+    <div class="carousel" id="carousel-{Math.random()}">
+      {images.map((img, index) => (
+        <div class="carousel-slide" key={index}>
+          <img src={img} alt={description} loading="lazy" />
+        </div>
+      ))}
+      <button class="carousel-btn prev">‹</button>
+      <button class="carousel-btn next">›</button>
+    </div>
+    <div class="carousel-dots">
+      {images.map((_, index) => (
+        <span class="dot" data-index={index} key={index}></span>
+      ))}
+    </div>
+  </div>
+  <div class="info">
+    {address && <h3><span class="map-icon">🗺️</span> {address}</h3>}
+    {description && <p class="description">{description}</p>}
+    {features && features.length > 0 && (
+      <ul>
+        {features.map(f => <li>{f}</li>)}
+      </ul>
+    )}
+    <div class="price-wrapper">
+      <button class="toggle-price">Показать ориентировочную стоимость</button>
+      <p class="price hidden">{price.toLocaleString()} руб.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const cards = document.querySelectorAll('.photo-card');
+    cards.forEach(card => {
+      const carousel = card.querySelector('.carousel');
+      if (!carousel) return; // защита от null
+
+      const slides = carousel.querySelectorAll('.carousel-slide');
+      const prevBtn = carousel.querySelector('.prev');
+      const nextBtn = carousel.querySelector('.next');
+      const dots = card.querySelectorAll('.dot');
+      let current = 0;
+      const total = slides.length;
+
+      if (total <= 1) {
+        if (prevBtn) prevBtn.style.display = 'none';
+        if (nextBtn) nextBtn.style.display = 'none';
+        return;
+      }
+
+      function showSlide(index) {
+        slides.forEach((slide, i) => {
+          slide.style.transform = `translateX(-${index * 100}%)`;
+        });
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('active', i === index);
+        });
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          current = (current - 1 + total) % total;
+          showSlide(current);
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          current = (current + 1) % total;
+          showSlide(current);
+        });
+      }
+
+      dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => {
+          current = i;
+          showSlide(current);
+        });
+      });
+
+      showSlide(0);
+    });
+
+    // Кнопка показа цены
+    document.querySelectorAll('.toggle-price').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const wrapper = this.closest('.price-wrapper');
+        if (!wrapper) return;
+        const priceEl = wrapper.querySelector('.price');
+        if (priceEl) {
+          priceEl.classList.toggle('hidden');
+          this.style.display = priceEl.classList.contains('hidden') ? 'block' : 'none';
+          if (!priceEl.classList.contains('hidden')) {
+            this.style.display = 'none';
+          }
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .photo-card {
+    background: #f9f9f9;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .photo-card:hover {
+    transform: translateY(-4px);
+  }
+  .carousel-wrapper {
+    position: relative;
+    overflow: hidden;
+    background: #000;
+    aspect-ratio: 9 / 16;
+  }
+  .carousel {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+  .carousel-slide {
+    flex: 0 0 100%;
+    height: 100%;
+    transition: transform 0.3s ease;
+  }
+  .carousel-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.6);
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    font-size: 24px;
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #333;
+    transition: background 0.2s;
+  }
+  .carousel-btn:hover {
+    background: rgba(255,255,255,0.9);
+  }
+  .carousel-btn.prev {
+    left: 8px;
+  }
+  .carousel-btn.next {
+    right: 8px;
+  }
+  .carousel-dots {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .dot.active {
+    background: #fff;
+  }
+  .info {
+    padding: 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .info h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .map-icon {
+    font-size: 1.1em;
+    line-height: 1;
+  }
+  .description {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #666;
+  }
+  .info ul {
+    margin: 8px 0;
+    padding-left: 20px;
+    font-size: 0.95rem;
+    color: #555;
+    line-height: 1.4;
+    list-style: disc;
+  }
+  .info ul li {
+    margin-bottom: 4px;
+  }
+  .price-wrapper {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .toggle-price {
+    background: #e67e22;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background 0.2s;
+  }
+  .toggle-price:hover {
+    background: #cf711f;
+  }
+  .price {
+    font-weight: bold;
+    color: #e67e22;
+    font-size: 1.1rem;
+    margin: 0;
+  }
+  .price.hidden {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .carousel-btn {
+      width: 28px;
+      height: 28px;
+      font-size: 18px;
+    }
+    .carousel-dots {
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+    }
+    .info {
+      padding: 12px;
+    }
+  }
+</style>

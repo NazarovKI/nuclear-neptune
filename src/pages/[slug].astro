@@ -2,6 +2,7 @@
 // src/pages/[slug].astro
 import Layout from '../layouts/Layout.astro';
 import VideoCard from '../components/VideoCard.astro';
+import PhotoCard from '../components/PhotoCard.astro';
 import { categories } from '../data/examples.js';
 
 export async function getStaticPaths() {
@@ -18,15 +19,30 @@ const { slug, name, items } = category;
 <Layout title={name} currentSlug={slug}>
   <h1>{name}</h1>
   <div class="grid">
-    {items.map((item, index) => (
-      <VideoCard
-        src={item.src}
-        description={item.description}
-        address={item.address}
-        price={item.price}
-        features={item.features}
-      />
-    ))}
+    {items.map((item) => {
+      // Если есть поле images, это фото-карточка
+      if (item.images && item.images.length > 0) {
+        return (
+          <PhotoCard
+            images={item.images}
+            description={item.description}
+            address={item.address}
+            price={item.price}
+            features={item.features}
+          />
+        );
+      } else {
+        return (
+          <VideoCard
+            src={item.src}
+            description={item.description}
+            address={item.address}
+            price={item.price}
+            features={item.features}
+          />
+        );
+      }
+    })}
   </div>
 </Layout>
 
